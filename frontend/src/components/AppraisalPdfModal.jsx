@@ -2,6 +2,7 @@ import React from 'react';
 import { Printer, ShieldCheck, X } from 'lucide-react';
 import { useLoanScout } from '../context/LoanScoutContext';
 import { formatBdt, getRoutingMeta } from '../utils/formatters';
+import { ShapWaterfallChart } from './ShapWaterfallChart';
 
 export const AppraisalPdfModal = () => {
   const { applicants, pdfModalApplicantId, setPdfModalApplicantId } =
@@ -12,6 +13,9 @@ export const AppraisalPdfModal = () => {
   if (!applicant) return null;
 
   const statusMeta = getRoutingMeta(applicant.routingBand);
+  const duplicateChallans = (applicant.forensics.challans || []).filter(
+    (c) => c.hashStatus !== 'UNIQUE'
+  ).length;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#121A17]/50 p-4 backdrop-blur-[2px]">
@@ -65,11 +69,19 @@ export const AppraisalPdfModal = () => {
               <p className="text-[#5A6661]">Applicant and shop</p>
               <p className="mt-1 font-semibold">{applicant.applicantName}</p>
               <p className="text-[#5A6661]">{applicant.shopName}</p>
+              <p className="font-mono mt-0.5 text-[11px] text-[#5A6661]">
+                NID {applicant.nidNumber || 'Verified'}
+              </p>
             </div>
             <div className="p-3.5">
               <p className="text-[#5A6661]">Location and tenure</p>
               <p className="mt-1 font-semibold">{applicant.area}</p>
-              <p className="text-[#5A6661]">{applicant.yearsOperating} years active</p>
+              <p className="text-[#5A6661]">
+                {applicant.yearsOperating} years active
+              </p>
+              <p className="text-[11px] text-[#5A6661]">
+                Market day: {applicant.credit.preferredMarketDay || 'Thursday'}
+              </p>
             </div>
             <div className="p-3.5">
               <p className="text-[#5A6661]">Weighted confidence</p>
@@ -111,7 +123,8 @@ export const AppraisalPdfModal = () => {
                 {applicant.credit.downsideDscr}x DSCR
               </p>
               <p className="font-mono tabular-nums mt-1 text-xs text-[#5A6661]">
-                Installment: {formatBdt(applicant.credit.recommendedInstallmentBdt)} ({applicant.credit.installmentFrequency})
+                Installment: {formatBdt(applicant.credit.recommendedInstallmentBdt)}{' '}
+                ({applicant.credit.installmentFrequency})
               </p>
             </div>
             <div className="rounded-lg border border-[#DDE2DD] p-3.5">
@@ -123,32 +136,59 @@ export const AppraisalPdfModal = () => {
                   ? applicant.isWomanLed
                     ? 'Eligible — Woman SME (up to ৳25L)'
                     : 'Eligible — General CMSME (up to ৳5L)'
-                  : 'Ineligible (risk hold)'}
+                  : 'Ineligible (policy or fraud hold)'}
               </p>
               <p className="font-mono tabular-nums mt-1 text-xs text-[#5A6661]">
-                LGD shifts {applicant.credit.lgdPct}% to {applicant.credit.cgsLgdPct}%
+                LGD shifts {applicant.credit.lgdPct}% to{' '}
+                {applicant.credit.cgsLgdPct}%
               </p>
             </div>
           </div>
 
           <div>
             <h3 className="mb-2 text-xs font-semibold text-[#5A6661]">
-              Verification and consistency checks
+              4-way forensic and consistency checks
             </h3>
             <ul className="space-y-1.5 text-xs text-[#121A17]">
               <li>
-                <strong>Statement checksum:</strong>{' '}
+                <strong>1. Statement checksum:</strong>{' '}
                 {applicant.forensics.pdfChecksumDetail}
               </li>
               <li>
-                <strong>Circular transfer check:</strong>{' '}
-                {applicant.forensics.washTradeDetail}
+                <strong>2. Circular transfer &amp; entropy:</strong>{' '}
+                {applicant.forensics.washTradeDetail} (Authenticity{' '}
+                {applicant.washGraph.authenticityScore}/100)
               </li>
               <li>
-                <strong>Shop-meter linkage:</strong>{' '}
+                <strong>3. Shop-meter-NID linkage:</strong>{' '}
                 {applicant.forensics.entityLinkDetail}
               </li>
+              <li>
+                <strong>4. Challan dedup &amp; kWh consistency:</strong>{' '}
+                {duplicateChallans > 0
+                  ? `${duplicateChallans} duplicate challan hash flagged; `
+                  : 'All challan hashes unique; '}
+                {applicant.forensics.physicalConsistencyDetail}
+              </li>
             </ul>
+          </div>
+
+          <div>
+            <h3 className="mb-2.5 text-xs font-semibold text-[#5A6661]">
+              TreeSHAP underwriting drivers
+            </h3>
+            <div className="rounded-lg border border-[#DDE2DD] p-4">
+              <ShapWaterfallChart factors={applicant.credit.shapFactors} />
+            </div>
+          </div>
+
+          <div className="rounded-md border border-[#DDE2DD] bg-[#F6F7F4] p-3.5">
+            <h3 className="text-xs font-semibold text-[#5A6661]">
+              Borrower plain Bangla summary
+            </h3>
+            <p className="font-bangla mt-1 text-xs leading-relaxed text-[#121A17]">
+              {applicant.credit.plainBanglaSummary}
+            </p>
           </div>
 
           <div>
@@ -166,7 +206,9 @@ export const AppraisalPdfModal = () => {
                     <span className="text-[#5A6661]">by {entry.actor}</span>
                     <p className="mt-0.5 text-[#5A6661]">{entry.note}</p>
                   </div>
-                  <span className="shrink-0 text-[#5A6661]">{entry.timestamp}</span>
+                  <span className="shrink-0 text-[#5A6661]">
+                    {entry.timestamp}
+                  </span>
                 </div>
               ))}
             </div>

@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Plus } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 import { useLoanScout } from '../../context/LoanScoutContext';
 import { SHOPKEEPER_TEXT } from '../../i18n/translations';
 import { formatBdt } from '../../utils/formatters';
+import { checkDuplicateChallan } from '../../utils/underwritingEngine';
 
 export const ChallansTab = () => {
-  const { language, activeShopkeeperRecord, addChallanToShopkeeper } =
-    useLoanScout();
+  const {
+    language,
+    applicants,
+    activeShopkeeperRecord,
+    addChallanToShopkeeper,
+  } = useLoanScout();
 
   const t = SHOPKEEPER_TEXT[language].challans;
 
@@ -17,17 +22,40 @@ export const ChallansTab = () => {
   const [amountBdt, setAmountBdt] = useState('');
   const [type, setType] = useState('Printed DMS');
   const [photoName, setPhotoName] = useState('');
+  const [previewUrl, setPreviewUrl] = useState('');
   const [savedToast, setSavedToast] = useState(false);
+
+  const dupPreview = useMemo(
+    () =>
+      checkDuplicateChallan(
+        { challanNo, supplierName, amountBdt },
+        activeShopkeeperRecord.id,
+        applicants
+      ),
+    [challanNo, supplierName, amountBdt, activeShopkeeperRecord.id, applicants]
+  );
 
   const fillSample = () => {
     setSupplierName('ACI Consumer Brands Dist.');
     setSupplierPhone('01713-XX8841');
-    setChallanNo('ACI-62910');
+    setChallanNo(`ACI-${Math.floor(62000 + Math.random() * 999)}`);
     setDate('2026-12-02');
     setAmountBdt('34800');
     setType('Printed DMS');
     setPhotoName('aci_challan_dec02.jpg');
+    setPreviewUrl('');
     setSavedToast(false);
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoName(file.name);
+    if (file.type.startsWith('image/')) {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl('');
+    }
   };
 
   const handleAdd = (e) => {
@@ -40,12 +68,15 @@ export const ChallansTab = () => {
       date,
       amountBdt: Number(amountBdt),
       type,
+      fileName: photoName,
+      previewUrl,
     });
     setSupplierName('');
     setSupplierPhone('');
     setChallanNo('');
     setAmountBdt('');
     setPhotoName('');
+    setPreviewUrl('');
     setSavedToast(true);
   };
 
@@ -110,6 +141,13 @@ export const ChallansTab = () => {
             </div>
           </div>
 
+          {dupPreview.isDuplicate && (
+            <p className="flex items-center gap-1.5 rounded-md border border-[#F3C2C2] bg-[#FDF0F0] px-3 py-2 text-xs font-medium text-[#B91C1C]">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.duplicateWarn}</span>
+            </p>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#121A17]">
@@ -148,8 +186,8 @@ export const ChallansTab = () => {
                 onChange={(e) => setType(e.target.value)}
                 className="mt-1 w-full rounded-md border border-[#DDE2DD] bg-white px-3 py-2 text-xs text-[#121A17] focus:border-[#0E5A47] focus:outline-none"
               >
-                <option value="Printed DMS">Printed DMS invoice</option>
-                <option value="Handwritten">Handwritten slip</option>
+                <option value="Printed DMS">{t.printedOption}</option>
+                <option value="Handwritten">{t.handwrittenOption}</option>
               </select>
             </div>
             <div>
@@ -157,18 +195,24 @@ export const ChallansTab = () => {
                 {t.fileLabel}
               </label>
               <label className="mt-1 flex cursor-pointer items-center justify-center rounded-md border border-dashed border-[#B8C2BC] bg-[#F6F7F4] px-2 py-2 text-xs text-[#5A6661] hover:bg-[#F1F3EF]">
-                <span className="truncate">{photoName || 'Choose image'}</span>
+                <span className="truncate">{photoName || t.chooseFile}</span>
                 <input
                   type="file"
                   accept="image/*,.pdf"
                   className="hidden"
-                  onChange={(e) =>
-                    setPhotoName(e.target.files?.[0]?.name || 'challan.jpg')
-                  }
+                  onChange={handleFileChange}
                 />
               </label>
             </div>
           </div>
+
+          {previewUrl && (
+            <img
+              src={previewUrl}
+              alt="Challan scan preview"
+              className="h-24 w-full rounded-md border border-[#DDE2DD] object-cover"
+            />
+          )}
 
           <button
             type="submit"
@@ -193,17 +237,17 @@ export const ChallansTab = () => {
           <h3 className="text-sm font-semibold text-[#121A17]">
             {t.listTitle} ({activeShopkeeperRecord.forensics.challans.length})
           </h3>
-          <span className="text-xs text-[#5A6661]">20% signal weight</span>
+          <span className="text-xs text-[#5A6661]">{t.signalWeight}</span>
         </div>
 
         <div className="overflow-x-auto rounded-md border border-[#DDE2DD]">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#DDE2DD] bg-[#F6F7F4] text-[#5A6661]">
               <tr>
-                <th className="px-3.5 py-2.5 font-medium">Supplier</th>
-                <th className="px-3.5 py-2.5 font-medium">Invoice and date</th>
-                <th className="px-3.5 py-2.5 font-medium">Amount</th>
-                <th className="px-3.5 py-2.5 font-medium">Verification</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.supplier}</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.invoiceDate}</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.amount}</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.verification}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DDE2DD]">
@@ -211,7 +255,10 @@ export const ChallansTab = () => {
                 <tr key={c.id}>
                   <td className="px-3.5 py-2.5">
                     <p className="font-semibold text-[#121A17]">{c.supplierName}</p>
-                    <p className="text-[11px] text-[#5A6661]">{c.type}</p>
+                    <p className="text-[11px] text-[#5A6661]">
+                      {c.type}
+                      {c.fileName ? ` · ${c.fileName}` : ''}
+                    </p>
                   </td>
                   <td className="px-3.5 py-2.5">
                     <p className="font-mono text-[#121A17]">#{c.challanNo}</p>
@@ -221,13 +268,18 @@ export const ChallansTab = () => {
                     {formatBdt(c.amountBdt)}
                   </td>
                   <td className="px-3.5 py-2.5">
-                    {c.mfsCrossMatched ? (
+                    {c.hashStatus === 'DUPLICATE_CROSS_MERCHANT' ||
+                    c.hashStatus === 'DUPLICATE_SELF' ? (
+                      <span className="rounded-sm border border-[#F3C2C2] bg-[#FDF0F0] px-2 py-0.5 text-[11px] font-medium text-[#B91C1C]">
+                        {t.badges.duplicate}
+                      </span>
+                    ) : c.mfsCrossMatched ? (
                       <span className="rounded-sm border border-[#B7D6CB] bg-[#EAF3F0] px-2 py-0.5 text-[11px] font-medium text-[#0E5A47]">
-                        MFS matched
+                        {t.badges.matched}
                       </span>
                     ) : (
                       <span className="rounded-sm border border-[#F2D49B] bg-[#FEF7E6] px-2 py-0.5 text-[11px] font-medium text-[#B45309]">
-                        Pending review
+                        {t.badges.pending}
                       </span>
                     )}
                   </td>

@@ -19,6 +19,7 @@ export const UtilityBillsTab = () => {
   const [amountBdt, setAmountBdt] = useState('');
   const [receiptType, setReceiptType] = useState('Prepaid Token');
   const [receiptFile, setReceiptFile] = useState('');
+  const [previewUrl, setPreviewUrl] = useState('');
   const [savedToast, setSavedToast] = useState(false);
 
   const fillSample = () => {
@@ -29,7 +30,19 @@ export const UtilityBillsTab = () => {
     setAmountBdt('3890');
     setReceiptType('Prepaid Token');
     setReceiptFile('desco_dec_receipt.jpg');
+    setPreviewUrl('');
     setSavedToast(false);
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setReceiptFile(file.name);
+    if (file.type.startsWith('image/')) {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl('');
+    }
   };
 
   const handleAdd = (e) => {
@@ -42,10 +55,13 @@ export const UtilityBillsTab = () => {
       kwh: Number(kwh),
       amountBdt: Number(amountBdt),
       receiptType,
+      fileName: receiptFile,
+      previewUrl,
     });
     setKwh('');
     setAmountBdt('');
     setReceiptFile('');
+    setPreviewUrl('');
     setSavedToast(true);
   };
 
@@ -95,8 +111,9 @@ export const UtilityBillsTab = () => {
                 onChange={(e) => setReceiptType(e.target.value)}
                 className="mt-1 w-full rounded-md border border-[#DDE2DD] bg-white px-3 py-2 text-xs text-[#121A17] focus:border-[#0E5A47] focus:outline-none"
               >
-                <option value="Prepaid Token">Prepaid token</option>
-                <option value="Postpaid Bill">Postpaid bill</option>
+                <option value="Prepaid Token">{t.prepaidOption}</option>
+                <option value="Postpaid Bill">{t.postpaidOption}</option>
+                <option value="Residential Bill">{t.residentialOption}</option>
               </select>
             </div>
           </div>
@@ -161,16 +178,22 @@ export const UtilityBillsTab = () => {
           </div>
 
           <label className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-[#B8C2BC] bg-[#F6F7F4] px-3 py-2.5 text-xs text-[#5A6661] hover:bg-[#F1F3EF]">
-            <span>{receiptFile || 'Attach bill photo or token PDF (optional)'}</span>
+            <span className="truncate">{receiptFile || t.fileHint}</span>
             <input
               type="file"
               accept="image/*,.pdf"
               className="hidden"
-              onChange={(e) =>
-                setReceiptFile(e.target.files?.[0]?.name || 'utility_bill.jpg')
-              }
+              onChange={handleFileChange}
             />
           </label>
+
+          {previewUrl && (
+            <img
+              src={previewUrl}
+              alt="Utility receipt preview"
+              className="h-24 w-full rounded-md border border-[#DDE2DD] object-cover"
+            />
+          )}
 
           <button
             type="submit"
@@ -196,7 +219,8 @@ export const UtilityBillsTab = () => {
             {t.listTitle} ({bills.length})
           </h3>
           <span className="font-mono tabular-nums rounded-sm border border-[#B7D6CB] bg-[#EAF3F0] px-2 py-0.5 text-xs font-medium text-[#0E5A47]">
-            {activeShopkeeperRecord.forensics.onTimeStreakMonths}-month streak
+            {activeShopkeeperRecord.forensics.onTimeStreakMonths}
+            {t.streakUnit}
           </span>
         </div>
 
@@ -204,10 +228,10 @@ export const UtilityBillsTab = () => {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#DDE2DD] bg-[#F6F7F4] text-[#5A6661]">
               <tr>
-                <th className="px-3.5 py-2.5 font-medium">Provider and meter</th>
-                <th className="px-3.5 py-2.5 font-medium">Month</th>
-                <th className="px-3.5 py-2.5 font-medium">Units</th>
-                <th className="px-3.5 py-2.5 font-medium">Paid</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.providerMeter}</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.month}</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.units}</th>
+                <th className="px-3.5 py-2.5 font-medium">{t.cols.paid}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DDE2DD]">

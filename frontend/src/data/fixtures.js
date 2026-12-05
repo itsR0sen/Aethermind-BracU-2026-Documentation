@@ -35,10 +35,27 @@ export const INITIAL_SNAPSHOT = {
       shopName: 'Bhai Bhai General Store',
       shopCategory: 'Mudir Dokan (85% Cash)',
       area: 'East Rampura, Dhaka',
+      nidNumber: '1986269184512',
       isWomanLed: false,
+      isFirstFormalLoan: true,
       yearsOperating: 5.5,
       submittedAt: '12 mins ago',
       routingBand: 'NEEDS_HUMAN_CONFIRMATION',
+      clarificationRequest: null,
+      documents: {
+        mfsDoc: {
+          attached: true,
+          fileName: 'bkash_karim_nov2026.pdf',
+          rail: 'bKash (Personal SIM)',
+          rowCount: 142,
+          isCashOnlyShop: false,
+        },
+        occupancyDoc: {
+          attached: true,
+          fileName: 'rampura_rent_deed_2022.pdf',
+          docType: 'Rent Deed',
+        },
+      },
       aiNarrative:
         'Strong 32-month shop footprint and steady commercial electricity usage, but 85% cash retail leaves a thin customer MFS trail and 1 handwritten challan has low OCR clarity. Recommended for Starter Tranche pending 2-item officer confirmation.',
       pillars: {
@@ -60,6 +77,7 @@ export const INITIAL_SNAPSHOT = {
         retailSalesBdt: 38000,
         eveningAgentCashInBdt: 92000,
         supplierOutflowBdt: 118000,
+        utilityOutflowBdt: 3820,
         personalRemittanceExcludedBdt: 48000,
         washTradeStrippedBdt: 0,
       },
@@ -186,6 +204,10 @@ export const INITIAL_SNAPSHOT = {
         recommendedTenureMonths: 12,
         recommendedInstallmentBdt: 4250,
         installmentFrequency: 'Bi-Weekly',
+        preferredMarketDay: 'Thursday',
+        annualBankRatePct: 11.5,
+        informalMahajanRatePct: 42.0,
+        approvedLimitBdt: 95000,
         shapFactors: [
           { label: '32m consistent prepaid electricity recharges', impactPts: 16, category: 'Utility' },
           { label: 'Regular evening cash-in + supplier bKash restock cycle', impactPts: 11, category: 'MFS' },
@@ -194,7 +216,29 @@ export const INITIAL_SNAPSHOT = {
           { label: '1 handwritten challan below 60% OCR clarity', impactPts: -6, category: 'Challan' },
         ],
         plainBanglaSummary:
-          'আপনার দোকানের ৩২ মাসের বিদ্যুৎ বিল ও নিয়মিত পাইকারি পেমেন্ট খুব ভালো। নগদ বিক্রি বেশি হওয়ায় শুরুতে ৳৯৫,০০০ টাকা অনুমোদনের সুপারিশ করা হয়েছে। ৪ মাস সময়মতো কিস্তি দিলে সীমা বেড়ে ৳২,১০,০০০ হবে।',
+          'আপনার দোকানের ৩২ মাসের বিদ্যুৎ বিল ও নিয়মিত পাইকারি পেমেন্ট খুব ভালো। নগদ বিক্রি বেশি হওয়ায় শুরুতে ৳৯৫,০০০ টাকা অনুমোদনের সুপারিশ করা হয়েছে। পরপর ৬টি কিস্তি সময়মতো পরিশোধ করলে সীমা বেড়ে ৳২,১০,০০০ হবে।',
+      },
+      loanLedger: {
+        isActive: true,
+        creditLimitBdt: 95000,
+        maxFullLimitBdt: 210000,
+        remainingBalanceBdt: 79200,
+        onTimeCyclesCompleted: 4,
+        targetGraduationCycles: 6,
+        graduatedToFull: false,
+        frequency: 'Bi-Weekly',
+        preferredMarketDay: 'Thursday',
+        installmentBdt: 4250,
+        schedule: [
+          { id: 'inst-1', cycleNo: 1, dueDate: '2026-10-15', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'PAID', trxId: 'BK84019' },
+          { id: 'inst-2', cycleNo: 2, dueDate: '2026-10-29', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'PAID', trxId: 'BK84156' },
+          { id: 'inst-3', cycleNo: 3, dueDate: '2026-11-12', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'PAID', trxId: 'BK84293' },
+          { id: 'inst-4', cycleNo: 4, dueDate: '2026-11-26', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'PAID', trxId: 'BK84430' },
+          { id: 'inst-5', cycleNo: 5, dueDate: '2026-12-10', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'UPCOMING', trxId: null },
+          { id: 'inst-6', cycleNo: 6, dueDate: '2026-12-24', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'UPCOMING', trxId: null },
+          { id: 'inst-7', cycleNo: 7, dueDate: '2027-01-07', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'UPCOMING', trxId: null },
+          { id: 'inst-8', cycleNo: 8, dueDate: '2027-01-21', marketDay: 'Thursday', amountBdt: 4250, principalPartBdt: 3950, status: 'UPCOMING', trxId: null },
+        ],
       },
       hitlChecklist: [
         {
@@ -227,10 +271,27 @@ export const INITIAL_SNAPSHOT = {
       shopName: 'Mayer Doa Pharmacy & Store',
       shopCategory: 'Pharmacy & General Retail',
       area: 'Merul Badda, Dhaka',
+      nidNumber: '1989269402188',
       isWomanLed: true,
+      isFirstFormalLoan: true,
       yearsOperating: 4.2,
       submittedAt: '38 mins ago',
       routingBand: 'FAST_TRACK',
+      clarificationRequest: null,
+      documents: {
+        mfsDoc: {
+          attached: true,
+          fileName: 'bkash_mayer_doa_pharmacy.pdf',
+          rail: 'bKash Merchant + Bank Statement',
+          rowCount: 418,
+          isCashOnlyShop: false,
+        },
+        occupancyDoc: {
+          attached: true,
+          fileName: 'trade_license_dncc_082914.pdf',
+          docType: 'Trade License & Rent Deed',
+        },
+      },
       aiNarrative:
         'High-confidence woman-led pharmacy: 18 months clean MFS/bank trails, 24 consecutive on-time DESCO commercial bills, and 100% DMS-verified Square/ACI challans. Eligible for Fast-Track Full Safe Limit under CGS.',
       pillars: {
@@ -252,6 +313,7 @@ export const INITIAL_SNAPSHOT = {
         retailSalesBdt: 245000,
         eveningAgentCashInBdt: 98000,
         supplierOutflowBdt: 258000,
+        utilityOutflowBdt: 6140,
         personalRemittanceExcludedBdt: 22000,
         washTradeStrippedBdt: 0,
       },
@@ -368,6 +430,10 @@ export const INITIAL_SNAPSHOT = {
         recommendedTenureMonths: 18,
         recommendedInstallmentBdt: 11200,
         installmentFrequency: 'Bi-Weekly',
+        preferredMarketDay: 'Wednesday',
+        annualBankRatePct: 11.5,
+        informalMahajanRatePct: 42.0,
+        approvedLimitBdt: 360000,
         shapFactors: [
           { label: '24m unbroken on-time DESCO commercial utility streak', impactPts: 19, category: 'Utility' },
           { label: '142 unique retail payers/mo (low CV = 0.14)', impactPts: 16, category: 'MFS' },
@@ -378,6 +444,7 @@ export const INITIAL_SNAPSHOT = {
         plainBanglaSummary:
           'আপনার ২ বছরের নিয়মিত বিদ্যুৎ বিল, পরিচ্ছন্ন বিকাশ লেনদেন ও স্কয়ার/এসিআই চালান যাচাই সম্পন্ন হয়েছে। আপনি ৳৩,৬০,০০০ টাকা পূর্ণ নিরাপদ ঋণের জন্য যোগ্য।',
       },
+      loanLedger: null,
       hitlChecklist: [],
       auditLog: [
         {
@@ -396,10 +463,27 @@ export const INITIAL_SNAPSHOT = {
       shopName: 'Bismillah Traders',
       shopCategory: 'Wholesale Provisions',
       area: 'Jatrabari, Dhaka',
+      nidNumber: '1991267731004',
       isWomanLed: false,
+      isFirstFormalLoan: false,
       yearsOperating: 1.1,
       submittedAt: '1 hr ago',
       routingBand: 'FRAUD_FLAGGED',
+      clarificationRequest: null,
+      documents: {
+        mfsDoc: {
+          attached: true,
+          fileName: 'bkash_bismillah_traders_edited.pdf',
+          rail: 'bKash (Personal SIM)',
+          rowCount: 112,
+          isCashOnlyShop: false,
+        },
+        occupancyDoc: {
+          attached: true,
+          fileName: 'flat_4b_utility_mismatch.pdf',
+          docType: 'Residential Bill (Mismatch)',
+        },
+      },
       aiNarrative:
         'CRITICAL FRAUD BLOCK: Running-balance checksum mismatch on page 3 of uploaded MFS PDF, 3-wallet circular wash-trading loop (৳3.96L cycled in <14h), and residential 48 kWh meter contradicting claimed ৳6L turnover.',
       pillars: {
@@ -421,6 +505,7 @@ export const INITIAL_SNAPSHOT = {
         retailSalesBdt: 42000,
         eveningAgentCashInBdt: 18000,
         supplierOutflowBdt: 24000,
+        utilityOutflowBdt: 490,
         personalRemittanceExcludedBdt: 15000,
         washTradeStrippedBdt: 396000,
       },
@@ -516,6 +601,10 @@ export const INITIAL_SNAPSHOT = {
         recommendedTenureMonths: 0,
         recommendedInstallmentBdt: 0,
         installmentFrequency: 'Monthly',
+        preferredMarketDay: 'Saturday',
+        annualBankRatePct: 11.5,
+        informalMahajanRatePct: 42.0,
+        approvedLimitBdt: 0,
         shapFactors: [
           { label: 'MFS PDF running-balance checksum tampered (Row #84)', impactPts: -34, category: 'Fraud' },
           { label: 'Circular 3-wallet wash-trade loop (৳3.96L in <14h)', impactPts: -28, category: 'Fraud' },
@@ -525,6 +614,7 @@ export const INITIAL_SNAPSHOT = {
         plainBanglaSummary:
           'আপনার জমাকৃত কাগজপত্রে হিসাবের গরমিল এবং পুনরাবৃত্ত লেনদেন শনাক্ত হয়েছে। অনুগ্রহ করে সঠিক ব্যবসায়িক নথি ও আসল স্টেটমেন্ট নিয়ে শাখায় যোগাযোগ করুন।',
       },
+      loanLedger: null,
       hitlChecklist: [
         {
           id: 'chk-t1',
@@ -547,6 +637,7 @@ export const INITIAL_SNAPSHOT = {
   ewsBorrowers: [
     {
       id: 'ews-rafiq',
+      linkedApplicantId: null,
       borrowerName: 'Rafiqul Islam',
       shopName: 'Rafiq Hardware & Paints',
       area: 'Merul Badda, Dhaka',
@@ -554,8 +645,11 @@ export const INITIAL_SNAPSHOT = {
       remainingBalanceBdt: 192000,
       repaymentCadence: 'Bi-Weekly',
       status: 'AMBER',
+      originallyAlerted: true,
       daysBeforeNplCliff: 38,
       cusumDropPct: -34,
+      cusumThresholdAmber: 2.5,
+      cusumThresholdRed: 4.5,
       triggerSummary:
         '14-day MFS + prepaid recharge velocity down 34% vs. personal baseline (road digging outside shop).',
       recommendedIntervention:
@@ -572,6 +666,7 @@ export const INITIAL_SNAPSHOT = {
     },
     {
       id: 'ews-nasrin',
+      linkedApplicantId: null,
       borrowerName: 'Nasrin Akter',
       shopName: 'Nasrin Boutique & Tailors',
       area: 'Mirpur-10, Dhaka',
@@ -579,8 +674,11 @@ export const INITIAL_SNAPSHOT = {
       remainingBalanceBdt: 88000,
       repaymentCadence: 'Weekly',
       status: 'RED',
-      daysBeforeNplCliff: 24,
+      originallyAlerted: true,
+      daysBeforeNplCliff: 32,
       cusumDropPct: -52,
+      cusumThresholdAmber: 2.5,
+      cusumThresholdRed: 4.5,
       triggerSummary:
         '1 weekly micro-installment slipped >48h + 52% MFS drop + 0 supplier payouts in 18 days.',
       recommendedIntervention:
@@ -597,6 +695,7 @@ export const INITIAL_SNAPSHOT = {
     },
     {
       id: 'ews-habib',
+      linkedApplicantId: null,
       borrowerName: 'Habibur Rahman',
       shopName: 'Madina Pharmacy',
       area: 'Banasree, Dhaka',
@@ -604,8 +703,11 @@ export const INITIAL_SNAPSHOT = {
       remainingBalanceBdt: 145000,
       repaymentCadence: 'Bi-Weekly',
       status: 'GREEN',
+      originallyAlerted: false,
       daysBeforeNplCliff: 90,
       cusumDropPct: 4,
+      cusumThresholdAmber: 2.5,
+      cusumThresholdRed: 4.5,
       triggerSummary:
         'All installments on time; MFS & electricity cadence +4% above baseline.',
       recommendedIntervention:
@@ -622,6 +724,7 @@ export const INITIAL_SNAPSHOT = {
     },
     {
       id: 'ews-sumon',
+      linkedApplicantId: null,
       borrowerName: 'Sumon Mia',
       shopName: 'Sumon Telecom & Variety',
       area: 'Uttara Sector 7',
@@ -629,8 +732,11 @@ export const INITIAL_SNAPSHOT = {
       remainingBalanceBdt: 42000,
       repaymentCadence: 'Weekly',
       status: 'GREEN',
+      originallyAlerted: false,
       daysBeforeNplCliff: 90,
       cusumDropPct: -2,
+      cusumThresholdAmber: 2.5,
+      cusumThresholdRed: 4.5,
       triggerSummary:
         '16 consecutive weekly bKash installments cleared on schedule.',
       recommendedIntervention:

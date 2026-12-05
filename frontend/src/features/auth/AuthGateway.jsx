@@ -8,9 +8,18 @@ import {
 } from 'lucide-react';
 import { useLoanScout } from '../../context/LoanScoutContext';
 import { DEMO_ACCOUNTS } from '../../data/fixtures';
+import { AUTH_TEXT } from '../../i18n/translations';
 
 export const AuthGateway = () => {
-  const { loginDemo, loginWithCredentials, registerAccount } = useLoanScout();
+  const {
+    loginDemo,
+    loginWithCredentials,
+    registerAccount,
+    language,
+    setLanguage,
+  } = useLoanScout();
+
+  const t = AUTH_TEXT[language] || AUTH_TEXT.en;
 
   const [selectedRole, setSelectedRole] = useState('shopkeeper');
   const [authMode, setAuthMode] = useState('signin');
@@ -20,6 +29,7 @@ export const AuthGateway = () => {
   const [secret, setSecret] = useState('');
   const [orgOrShopName, setOrgOrShopName] = useState('');
   const [area, setArea] = useState('');
+  const [yearsOperating, setYearsOperating] = useState('2.5');
   const [errorMsg, setErrorMsg] = useState('');
 
   const isShopkeeper = selectedRole === 'shopkeeper';
@@ -39,53 +49,68 @@ export const AuthGateway = () => {
         secret,
         orgOrShopName,
         area,
+        yearsOperating,
       });
       if (!res.ok) setErrorMsg(res.error);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F4] lg:grid lg:grid-cols-12">
+    <div
+      className={`min-h-screen bg-[#F6F7F4] lg:grid lg:grid-cols-12 ${
+        language === 'bn' ? 'font-bangla' : ''
+      }`}
+    >
       {/* Left Brand & Signal Ledger Specimen */}
       <div className="flex flex-col justify-between bg-[#0B3B32] px-6 py-10 text-white sm:px-10 lg:col-span-5 lg:px-12 lg:py-12">
         <div>
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white/10">
-              <ShieldCheck className="h-5 w-5 text-[#7CE0C3]" />
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-white/10">
+                <ShieldCheck className="h-5 w-5 text-[#7CE0C3]" />
+              </div>
+              <span className="text-lg font-bold tracking-tight">
+                {t.brandTitle}
+              </span>
             </div>
-            <span className="text-lg font-bold tracking-tight">LoanScout</span>
+
+            <button
+              type="button"
+              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+              className="rounded-md border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white/20"
+            >
+              {language === 'en' ? 'বাংলা' : 'English'}
+            </button>
           </div>
 
           <h1 className="mt-10 max-w-md text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
-            Spot good borrowers. Stop bad loans before they default.
+            {t.heroHeading}
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[#C2D6CF]">
-            Cash-flow credit appraisal built for neighborhood shops and credit
-            officers. Verify mobile money trails, electricity meter history, and
-            wholesale challans in one ledger.
+            {t.heroBody}
           </p>
         </div>
 
         {/* Weighting Specimen */}
         <div className="mt-10 rounded-lg border border-white/15 bg-white/5 p-5">
           <p className="text-xs font-semibold text-[#C2D6CF]">
-            Evidence weighting model
+            {t.weightingTitle}
           </p>
           <div className="mt-3 divide-y divide-white/10 text-xs">
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-white">Mobile money and bank statements</span>
+              <span className="text-white">{t.weightMfs}</span>
               <span className="font-mono tabular-nums font-semibold text-[#7CE0C3]">
                 45%
               </span>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-white">Electricity meter and shop tenure</span>
+              <span className="text-white">{t.weightUtility}</span>
               <span className="font-mono tabular-nums font-semibold text-[#7CE0C3]">
                 35%
               </span>
             </div>
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-white">Wholesale supplier challans</span>
+              <span className="text-white">{t.weightChallan}</span>
               <span className="font-mono tabular-nums font-semibold text-[#C2D6CF]">
                 20%
               </span>
@@ -99,11 +124,9 @@ export const AuthGateway = () => {
         <div className="w-full max-w-md">
           <div className="mb-6">
             <h2 className="text-xl font-semibold text-[#121A17]">
-              Sign in to your workspace
+              {t.signInHeading}
             </h2>
-            <p className="mt-1 text-sm text-[#5A6661]">
-              Select your role to continue to LoanScout.
-            </p>
+            <p className="mt-1 text-sm text-[#5A6661]">{t.signInSub}</p>
           </div>
 
           {/* Role Selector */}
@@ -126,9 +149,11 @@ export const AuthGateway = () => {
                 }`}
               />
               <div>
-                <p className="text-sm font-semibold text-[#121A17]">Shopkeeper</p>
+                <p className="text-sm font-semibold text-[#121A17]">
+                  {t.shopkeeperRole}
+                </p>
                 <p className="mt-0.5 text-xs text-[#5A6661]">
-                  Sales, bills, challans
+                  {t.shopkeeperDesc}
                 </p>
               </div>
             </button>
@@ -151,10 +176,10 @@ export const AuthGateway = () => {
                 }`}
               />
               <div>
-                <p className="text-sm font-semibold text-[#121A17]">Bank officer</p>
-                <p className="mt-0.5 text-xs text-[#5A6661]">
-                  Underwriting and risk
+                <p className="text-sm font-semibold text-[#121A17]">
+                  {t.officerRole}
                 </p>
+                <p className="mt-0.5 text-xs text-[#5A6661]">{t.officerDesc}</p>
               </div>
             </button>
           </div>
@@ -163,7 +188,7 @@ export const AuthGateway = () => {
           <div className="rounded-lg border border-[#DDE2DD] bg-white p-6">
             <div className="flex items-center justify-between border-b border-[#DDE2DD] pb-3.5">
               <span className="text-sm font-semibold text-[#121A17]">
-                {isShopkeeper ? 'Shopkeeper account' : 'Bank officer account'}
+                {isShopkeeper ? t.shopkeeperAccount : t.officerAccount}
               </span>
               <div className="inline-flex rounded-md bg-[#F1F3EF] p-0.5 text-xs font-medium">
                 <button
@@ -178,7 +203,7 @@ export const AuthGateway = () => {
                       : 'text-[#5A6661]'
                   }`}
                 >
-                  Sign in
+                  {t.signInTab}
                 </button>
                 <button
                   type="button"
@@ -192,7 +217,7 @@ export const AuthGateway = () => {
                       : 'text-[#5A6661]'
                   }`}
                 >
-                  Create account
+                  {t.signUpTab}
                 </button>
               </div>
             </div>
@@ -202,7 +227,7 @@ export const AuthGateway = () => {
                 <>
                   <div>
                     <label className="block text-xs font-medium text-[#121A17]">
-                      {isShopkeeper ? 'Full name' : 'Officer full name'}
+                      {isShopkeeper ? t.fullName : t.officerFullName}
                     </label>
                     <input
                       type="text"
@@ -217,7 +242,7 @@ export const AuthGateway = () => {
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label className="block text-xs font-medium text-[#121A17]">
-                        {isShopkeeper ? 'Shop name' : 'Branch name'}
+                        {isShopkeeper ? t.shopName : t.branchName}
                       </label>
                       <input
                         type="text"
@@ -234,7 +259,7 @@ export const AuthGateway = () => {
                     {isShopkeeper && (
                       <div>
                         <label className="block text-xs font-medium text-[#121A17]">
-                          Market or area
+                          {t.marketArea}
                         </label>
                         <input
                           type="text"
@@ -246,14 +271,28 @@ export const AuthGateway = () => {
                       </div>
                     )}
                   </div>
+                  {isShopkeeper && (
+                    <div>
+                      <label className="block text-xs font-medium text-[#121A17]">
+                        {t.yearsOperating}
+                      </label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        max="50"
+                        value={yearsOperating}
+                        onChange={(e) => setYearsOperating(e.target.value)}
+                        className="font-mono tabular-nums mt-1 w-full rounded-md border border-[#DDE2DD] px-3 py-2 text-sm text-[#121A17] focus:border-[#0E5A47] focus:outline-none"
+                      />
+                    </div>
+                  )}
                 </>
               )}
 
               <div>
                 <label className="block text-xs font-medium text-[#121A17]">
-                  {isShopkeeper
-                    ? 'Mobile number'
-                    : 'Officer email or employee ID'}
+                  {isShopkeeper ? t.mobileNumber : t.officerIdentifier}
                 </label>
                 <input
                   type="text"
@@ -270,7 +309,7 @@ export const AuthGateway = () => {
 
               <div>
                 <label className="block text-xs font-medium text-[#121A17]">
-                  {isShopkeeper ? '4-digit PIN' : 'Password'}
+                  {isShopkeeper ? t.pinLabel : t.passwordLabel}
                 </label>
                 <input
                   type="password"
@@ -295,13 +334,13 @@ export const AuthGateway = () => {
                   <>
                     <KeyRound className="h-4 w-4" />
                     <span>
-                      Sign in as {isShopkeeper ? 'shopkeeper' : 'bank officer'}
+                      {isShopkeeper ? t.signInShopkeeperBtn : t.signInOfficerBtn}
                     </span>
                   </>
                 ) : (
                   <>
                     <UserPlus className="h-4 w-4" />
-                    <span>Create account</span>
+                    <span>{t.createAccountBtn}</span>
                   </>
                 )}
               </button>
@@ -309,23 +348,21 @@ export const AuthGateway = () => {
 
             {/* Quick Demo Login */}
             <div className="mt-5 border-t border-[#DDE2DD] pt-4">
-              <p className="text-xs font-medium text-[#5A6661]">
-                Quick demo access
-              </p>
+              <p className="text-xs font-medium text-[#5A6661]">{t.quickDemo}</p>
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => loginDemo('shopkeeper')}
                   className="rounded-md border border-[#DDE2DD] bg-[#F6F7F4] px-3 py-2 text-left text-xs font-semibold text-[#121A17] transition hover:border-[#0E5A47] hover:bg-[#EAF3F0]"
                 >
-                  Open shopkeeper demo ({DEMO_ACCOUNTS.shopkeeper.name})
+                  {t.openShopkeeperDemo} ({DEMO_ACCOUNTS.shopkeeper.name})
                 </button>
                 <button
                   type="button"
                   onClick={() => loginDemo('officer')}
                   className="rounded-md border border-[#DDE2DD] bg-[#F6F7F4] px-3 py-2 text-left text-xs font-semibold text-[#121A17] transition hover:border-[#0E5A47] hover:bg-[#EAF3F0]"
                 >
-                  Open bank officer demo ({DEMO_ACCOUNTS.officer.name})
+                  {t.openOfficerDemo} ({DEMO_ACCOUNTS.officer.name})
                 </button>
               </div>
             </div>

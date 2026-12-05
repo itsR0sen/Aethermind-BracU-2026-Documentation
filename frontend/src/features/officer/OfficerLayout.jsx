@@ -1,10 +1,11 @@
 import React from 'react';
-import { Activity, FileSearch, Inbox } from 'lucide-react';
+import { Activity, BarChart3, FileSearch, Inbox } from 'lucide-react';
 import { useLoanScout } from '../../context/LoanScoutContext';
 import { AppShell } from '../../components/AppShell';
 import { ApplicantsQueue } from './ApplicantsQueue';
 import { ApplicantDossier } from './ApplicantDossier';
 import { EwsRadar } from './EwsRadar';
+import { PortfolioImpactTab } from './PortfolioImpactTab';
 
 export const OfficerLayout = () => {
   const {
@@ -37,12 +38,18 @@ export const OfficerLayout = () => {
       badge: alertCount,
       badgeTone: 'red',
     },
+    {
+      id: 'impact',
+      label: 'Portfolio & impact',
+      icon: <BarChart3 className="h-4 w-4" />,
+    },
   ];
 
   const titles = {
     queue: 'Underwriting queue and human confirmation',
     dossier: 'Applicant dossier and forensic checks',
     ews: 'Portfolio early warning monitor',
+    impact: 'Portfolio health and UN SDG impact ledger',
   };
 
   return (
@@ -63,6 +70,7 @@ export const OfficerLayout = () => {
       {officerTab === 'queue' && <ApplicantsQueue />}
       {officerTab === 'dossier' && <ApplicantDossier />}
       {officerTab === 'ews' && <EwsRadar />}
+      {officerTab === 'impact' && <PortfolioImpactTab />}
     </AppShell>
   );
 };

@@ -6,7 +6,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useLoanScout } from '../../context/LoanScoutContext';
-import { SHOPKEEPER_TEXT } from '../../i18n/translations';
+import { SHELL_TEXT, SHOPKEEPER_TEXT } from '../../i18n/translations';
 import { AppShell } from '../../components/AppShell';
 import { BusinessOverview } from './BusinessOverview';
 import { LoanApplicationTab } from './LoanApplicationTab';
@@ -22,12 +22,16 @@ export const ShopkeeperLayout = () => {
   } = useLoanScout();
 
   const t = SHOPKEEPER_TEXT[language];
+  const st = SHELL_TEXT[language];
+  const hasClarification = Boolean(activeShopkeeperRecord.clarificationRequest);
 
   const navItems = [
     {
       id: 'overview',
       label: t.tabs.overview,
       icon: <LayoutDashboard className="h-4 w-4" />,
+      badge: hasClarification ? 1 : 0,
+      badgeTone: 'amber',
     },
     {
       id: 'apply',
@@ -57,7 +61,7 @@ export const ShopkeeperLayout = () => {
       headerSubtitle={`${activeShopkeeperRecord.applicantName}, ${activeShopkeeperRecord.area}`}
       headerAction={
         <div className="rounded-md border border-[#DDE2DD] bg-white px-4 py-2 text-right">
-          <p className="text-xs text-[#5A6661]">Evidence confidence</p>
+          <p className="text-xs text-[#5A6661]">{st.evidenceConfidence}</p>
           <p className="font-mono tabular-nums text-lg font-bold text-[#0E5A47]">
             {activeShopkeeperRecord.pillars.weightedConfidence}%
           </p>

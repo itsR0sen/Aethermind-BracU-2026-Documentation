@@ -68,7 +68,11 @@ export const ApplicantDossier = () => {
           </div>
           <p className="mt-1 text-xs text-[#5A6661]">
             Owner: <strong className="text-[#121A17]">{selectedApplicant.applicantName}</strong> —{' '}
-            {selectedApplicant.shopCategory}, {selectedApplicant.area} ({selectedApplicant.yearsOperating} years operating)
+            {selectedApplicant.shopCategory}, {selectedApplicant.area} ({selectedApplicant.yearsOperating} years operating) · NID{' '}
+            <span className="font-mono">{selectedApplicant.nidNumber || 'N/A'}</span> · Market day:{' '}
+            <strong className="text-[#121A17]">
+              {selectedApplicant.credit.preferredMarketDay || 'Thursday'}
+            </strong>
           </p>
         </div>
         <div className="text-right">
@@ -193,6 +197,12 @@ export const ApplicantDossier = () => {
               <span className="font-mono tabular-nums flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#9BA5A0]" />
                 Personal excluded {formatBdt(selectedApplicant.mfs.personalRemittanceExcludedBdt)}
+              </span>
+              <span className="font-mono tabular-nums flex items-center gap-1.5">
+                Supplier payouts {formatBdt(selectedApplicant.mfs.supplierOutflowBdt)}
+              </span>
+              <span className="font-mono tabular-nums flex items-center gap-1.5">
+                Utility payouts {formatBdt(selectedApplicant.mfs.utilityOutflowBdt || 0)}
               </span>
               {selectedApplicant.mfs.washTradeStrippedBdt > 0 && (
                 <span className="font-mono tabular-nums flex items-center gap-1.5 font-semibold text-[#B91C1C]">

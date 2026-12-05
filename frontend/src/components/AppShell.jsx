@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLoanScout } from '../context/LoanScoutContext';
+import { SHELL_TEXT } from '../i18n/translations';
 
 export const AppShell = ({
   navItems,
@@ -31,8 +32,16 @@ export const AppShell = ({
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isShopkeeper = currentUser?.role === 'shopkeeper';
+  const uiLang = isShopkeeper ? language : 'en';
+  const st = SHELL_TEXT[uiLang] || SHELL_TEXT.en;
+
   const SidebarBody = (
-    <div className="flex h-full flex-col justify-between bg-white">
+    <div
+      className={`flex h-full flex-col justify-between bg-white ${
+        uiLang === 'bn' ? 'font-bangla' : ''
+      }`}
+    >
       <div>
         {/* Brand Header */}
         <div className="flex items-center justify-between border-b border-[#DDE2DD] px-5 py-4">
@@ -45,9 +54,7 @@ export const AppShell = ({
                 LoanScout
               </span>
               <span className="block text-[11px] text-[#5A6661]">
-                {currentUser?.role === 'shopkeeper'
-                  ? 'Shopkeeper portal'
-                  : 'Officer cockpit'}
+                {isShopkeeper ? st.shopkeeperPortal : st.officerCockpit}
               </span>
             </div>
           </div>
@@ -101,10 +108,10 @@ export const AppShell = ({
           })}
         </nav>
 
-        {/* Role Section Switcher (demonstrates role guard) */}
+        {/* Role Section Switcher */}
         <div className="mx-3 mt-2 border-t border-[#DDE2DD] pt-4">
           <p className="px-2 text-xs font-medium text-[#5A6661]">
-            Workspace access
+            {st.workspaceAccess}
           </p>
           <div className="mt-2 space-y-1">
             <button
@@ -115,12 +122,12 @@ export const AppShell = ({
               }}
               className={`flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 requestedSection === 'shopkeeper'
-                  ? 'bg-[#F1F3EF] text-[#121A17] font-semibold'
+                  ? 'bg-[#F1F3EF] font-semibold text-[#121A17]'
                   : 'text-[#5A6661] hover:bg-[#F1F3EF]'
               }`}
             >
               <Store className="h-3.5 w-3.5" />
-              <span>Shopkeeper section</span>
+              <span>{st.shopkeeperSection}</span>
             </button>
             <button
               type="button"
@@ -130,26 +137,26 @@ export const AppShell = ({
               }}
               className={`flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 requestedSection === 'officer'
-                  ? 'bg-[#F1F3EF] text-[#121A17] font-semibold'
+                  ? 'bg-[#F1F3EF] font-semibold text-[#121A17]'
                   : 'text-[#5A6661] hover:bg-[#F1F3EF]'
               }`}
             >
               <Building2 className="h-3.5 w-3.5" />
-              <span>Bank officer section</span>
+              <span>{st.officerSection}</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Bottom User Session & Controls */}
-      <div className="border-t border-[#DDE2DD] p-4 space-y-3">
-        {currentUser?.role === 'shopkeeper' && (
+      <div className="space-y-3 border-t border-[#DDE2DD] p-4">
+        {isShopkeeper && (
           <button
             type="button"
             onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
             className="w-full rounded-md border border-[#DDE2DD] bg-[#F6F7F4] px-3 py-1.5 text-xs font-semibold text-[#121A17] hover:bg-[#EAF3F0]"
           >
-            {language === 'en' ? 'Switch to বাংলা' : 'Switch to English'}
+            {st.switchLang}
           </button>
         )}
 
@@ -158,9 +165,7 @@ export const AppShell = ({
             {currentUser?.name}
           </p>
           <p className="text-[11px] text-[#5A6661]">
-            {currentUser?.role === 'shopkeeper'
-              ? currentUser?.shopName
-              : currentUser?.branch}
+            {isShopkeeper ? currentUser?.shopName : currentUser?.branch}
           </p>
         </div>
 
@@ -168,7 +173,7 @@ export const AppShell = ({
           <button
             type="button"
             onClick={resetDemoState}
-            title="Reset sample data"
+            title={st.resetTitle}
             className="inline-flex items-center justify-center rounded-md border border-[#DDE2DD] bg-white p-2 text-[#5A6661] hover:bg-[#F1F3EF] hover:text-[#121A17]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -179,7 +184,7 @@ export const AppShell = ({
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-[#DDE2DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#121A17] hover:bg-[#F1F3EF]"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>Sign out</span>
+            <span>{st.signOut}</span>
           </button>
         </div>
       </div>
@@ -201,13 +206,24 @@ export const AppShell = ({
           </button>
           <span className="text-sm font-bold text-[#121A17]">LoanScout</span>
         </div>
-        <button
-          type="button"
-          onClick={logout}
-          className="text-xs font-semibold text-[#5A6661] hover:text-[#121A17]"
-        >
-          Sign out
-        </button>
+        <div className="flex items-center gap-2">
+          {isShopkeeper && (
+            <button
+              type="button"
+              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+              className="rounded border border-[#DDE2DD] px-2 py-1 text-[11px] font-semibold text-[#121A17]"
+            >
+              {language === 'en' ? 'বাংলা' : 'EN'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={logout}
+            className="text-xs font-semibold text-[#5A6661] hover:text-[#121A17]"
+          >
+            {st.signOut}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}

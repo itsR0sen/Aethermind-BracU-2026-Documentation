@@ -108,8 +108,7 @@ export const ApplicantsQueue = () => {
 
   const activeMeta = getRoutingMeta(selectedApplicant.routingBand);
   const isFraud = selectedApplicant.routingBand === 'FRAUD_FLAGGED';
-  const isPolicyBlocked = selectedApplicant.routingBand === 'POLICY_BLOCKED';
-  const isHardBlocked = isFraud || isPolicyBlocked;
+  const isHardBlocked = isFraud;
 
   const handleDecision = (decision) => {
     if (
@@ -117,7 +116,7 @@ export const ApplicantsQueue = () => {
       (decision === 'APPROVE_STARTER' || decision === 'APPROVE_FULL')
     ) {
       setValidationMsg(
-        'Policy guardrail: Fraud-flagged or <6m tenure files cannot be approved.'
+        'Fraud guardrail: Fraud-flagged files cannot be approved.'
       );
       return;
     }
@@ -189,13 +188,13 @@ export const ApplicantsQueue = () => {
 
         <div className="p-4 sm:p-5">
           <p className="text-xs font-medium text-[#5A6661]">
-            Blocked (fraud or policy)
+            Fraud flagged
           </p>
           <p className="font-mono tabular-nums mt-2 text-2xl font-semibold text-[#B91C1C]">
             {counts.fraud}
           </p>
           <p className="mt-1 text-xs text-[#5A6661]">
-            Tamper, wash loop, or &lt;6m tenure
+            Tamper, wash loop, or &lt;40% evidence
           </p>
         </div>
 
@@ -498,7 +497,7 @@ export const ApplicantsQueue = () => {
                 <div className="flex items-center gap-2 rounded-md border border-[#F3C2C2] bg-[#FDF0F0] px-3 py-2 text-xs font-medium text-[#991B1B]">
                   <Lock className="h-3.5 w-3.5 shrink-0" />
                   <span>
-                    Approvals are locked by hard policy gate (fraud signal or &lt;6 months shop tenure). Only clarification or decline is permitted.
+                    Approvals are locked by fraud guardrail (tamper, wash loop, or &lt;40% evidence). Only clarification or decline is permitted.
                   </span>
                 </div>
               )}

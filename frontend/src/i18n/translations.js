@@ -181,7 +181,7 @@ export const SHOPKEEPER_TEXT = {
       yearsOperating: 'Shop operating tenure (years)',
       nidNumber: 'Shopkeeper NID number',
       tenureWarning:
-        'Policy notice: Shops operating under 6 months (0.5 years) are held by credit policy.',
+        'Review notice: Shops under 6 months (0.5 years) route to the officer Human Confirmation Queue for Starter Tranche review.',
       estInstallment: 'Estimated installment',
       cashOnlyToggle: 'This is a 100%-cash shop (no bKash/Nagad statement)',
       cashOnlyNote:
@@ -362,7 +362,7 @@ export const SHOPKEEPER_TEXT = {
       yearsOperating: 'দোকান পরিচালনার বয়স (বছর)',
       nidNumber: 'দোকানদারের এনআইডি নম্বর',
       tenureWarning:
-        'নীতিমালা সতর্কতা: ৬ মাসের (০.৫ বছর) কম বয়সী দোকান ঋণের জন্য যোগ্য নয়।',
+        'যাচাই সতর্কতা: ৬ মাসের (০.৫ বছর) কম বয়সী দোকান সরাসরি বাতিল না হয়ে অফিসারের হিউম্যান রিভিউ তালিকায় পাঠানো হয়।',
       estInstallment: 'আনুমানিক প্রতিটি কিস্তি',
       cashOnlyToggle: 'এটি ১০০% নগদ লেনদেনের দোকান (বিকাশ/নগদ স্টেটমেন্ট নেই)',
       cashOnlyNote:

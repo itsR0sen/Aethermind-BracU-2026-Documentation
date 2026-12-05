@@ -167,7 +167,7 @@ export const LoanScoutProvider = ({ children }) => {
         isFirstFormalLoan: true,
         yearsOperating: parsedTenure,
         submittedAt: 'Registered (Draft)',
-        routingBand: parsedTenure < 0.5 ? 'POLICY_BLOCKED' : 'NEEDS_HUMAN_CONFIRMATION',
+        routingBand: 'NEEDS_HUMAN_CONFIRMATION',
         clarificationRequest: null,
         aiNarrative:
           'New shopkeeper registration. Upload electricity bills, wholesale challans, and MFS/occupancy proof to compute full underwriting.',
@@ -823,10 +823,8 @@ export const LoanScoutProvider = ({ children }) => {
     const targetApp = applicants.find((a) => a.id === applicantId);
     if (!targetApp) return;
 
-    // Hard policy & fraud guardrail: never approve blocked/fraud files
-    const isHardBlocked =
-      targetApp.routingBand === 'FRAUD_FLAGGED' ||
-      targetApp.routingBand === 'POLICY_BLOCKED';
+    // Hard fraud guardrail: never approve fraud-flagged files
+    const isHardBlocked = targetApp.routingBand === 'FRAUD_FLAGGED';
     if (
       isHardBlocked &&
       (decision === 'APPROVE_STARTER' || decision === 'APPROVE_FULL')

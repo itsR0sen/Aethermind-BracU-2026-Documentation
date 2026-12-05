@@ -304,10 +304,6 @@ export function recomputeApplicantUnderwriting(applicant, allApplicants = []) {
     routingBand = 'FRAUD_FLAGGED';
     recommendedLimitBdt = 0;
     trancheType = 'Blocked (Fraud Hold)';
-  } else if (underMinimumTenure) {
-    routingBand = 'POLICY_BLOCKED';
-    recommendedLimitBdt = 0;
-    trancheType = 'Blocked (<6m Tenure)';
   } else if (lowConfidenceBlocked) {
     routingBand = 'FRAUD_FLAGGED';
     recommendedLimitBdt = 0;
@@ -331,6 +327,11 @@ export function recomputeApplicantUnderwriting(applicant, allApplicants = []) {
         : updated.routingBand === 'APPROVED_STARTER'
         ? 'Starter Tranche (45%)'
         : updated.credit?.trancheType || 'Pending';
+  } else if (underMinimumTenure) {
+    // Slide 3 (3A): <6m tenure routes to Human Queue instead of Fast-Track or hard reject
+    routingBand = 'NEEDS_HUMAN_CONFIRMATION';
+    recommendedLimitBdt = Math.round((Math.min(requestedAmountBdt, maxSafeCapacityBdt) * 0.45) / 1000) * 1000;
+    trancheType = 'Starter Tranche (45% · <6m Review)';
   } else if (weightedConfidence >= 75 && !kwhContradiction) {
     routingBand = 'FAST_TRACK';
     recommendedLimitBdt = Math.min(requestedAmountBdt, maxSafeCapacityBdt);
@@ -360,11 +361,11 @@ export function recomputeApplicantUnderwriting(applicant, allApplicants = []) {
   const calibratedPdPct = hasFraud
     ? 38.6
     : underMinimumTenure
-    ? 18.4
+    ? Number(Math.max(4.5, Math.min(16.0, 12.8 - weightedConfidence * 0.08)).toFixed(1))
     : Number(Math.max(1.8, Math.min(14.5, 11.2 - weightedConfidence * 0.09)).toFixed(1));
 
   const lgdPct = updated.isWomanLed ? 58 : 62;
-  const cgsEligible = !hasFraud && !underMinimumTenure && recommendedLimitBdt > 0;
+  const cgsEligible = !hasFraud && recommendedLimitBdt > 0;
   const cgsLgdPct = cgsEligible ? 20 : lgdPct;
   const eclStandardBdt = Math.round(recommendedLimitBdt * (calibratedPdPct / 100) * (lgdPct / 100));
   const eclWithCgsBdt = Math.round(recommendedLimitBdt * (calibratedPdPct / 100) * (cgsLgdPct / 100));
@@ -377,9 +378,9 @@ export function recomputeApplicantUnderwriting(applicant, allApplicants = []) {
   if (underMinimumTenure) {
     hitlChecklist.push({
       id: 'chk-tenure',
-      label: `Policy hold: Shop operating tenure (${yearsOperating} yrs) is below 6-month minimum.`,
-      resolved: false,
-      severity: 'red',
+      label: `Shop tenure (${yearsOperating} yrs) is under 6 months — verify physical shop & local references for Starter Tranche.`,
+      resolved: Boolean(existingChecklistMap.get('chk-tenure')),
+      severity: 'amber',
     });
   }
   if (hasFraud) {
@@ -414,7 +415,7 @@ export function recomputeApplicantUnderwriting(applicant, allApplicants = []) {
       severity: 'info',
     });
   }
-  if (annotatedChallans.length < 3 && !hasFraud && !underMinimumTenure) {
+  if (annotatedChallans.length < 3 && !hasFraud) {
     hitlChecklist.push({
       id: 'chk-challan-min',
       label: `Only ${annotatedChallans.length} challan(s) attached (recommended 3–5 slips for full confidence).`,
@@ -467,7 +468,7 @@ export function recomputeApplicantUnderwriting(applicant, allApplicants = []) {
   const plainBanglaSummary = hasFraud
     ? 'আপনার জমাকৃত কাগজপত্রে হিসাবের গরমিল বা ডুপ্লিকেট চালান শনাক্ত হয়েছে। অনুগ্রহ করে সঠিক নথি নিয়ে শাখায় যোগাযোগ করুন।'
     : underMinimumTenure
-    ? 'দোকানের কার্যকাল ৬ মাসের কম হওয়ায় নীতিমালা অনুযায়ী বর্তমানে ঋণ অনুমোদনযোগ্য নয়।'
+    ? `দোকানের বয়স ৬ মাসের কম হওয়ায় আপনার আবেদনটি ব্যাংক অফিসারের বিশেষ যাচাইয়ের জন্য পাঠানো হয়েছে। যাচাই শেষে শুরুতে ${limitFmtBn} টাকা প্রাথমিক ধাপ অনুমোদন হতে পারে।`
     : routingBand === 'FAST_TRACK' || routingBand === 'APPROVED_FULL'
     ? `আপনার দোকানের বিদ্যুৎ বিল, চালান ও লেনদেন যাচাই সম্পন্ন হয়েছে। আপনি ${limitFmtBn} টাকা পূর্ণ নিরাপদ ঋণের জন্য যোগ্য (${preferredMarketDay} বাজারের দিন অনুযায়ী কিস্তি)।`
     : `আপনার বিদ্যুৎ বিল ও দোকানের প্রমাণপত্র যাচাই হয়েছে। শুরুতে ${limitFmtBn} টাকা প্রাথমিক ধাপ সুপারিশ করা হয়েছে। পরপর ৬টি কিস্তি সময়মতো পরিশোধ করলে সীমা বেড়ে ${fullFmtBn} টাকা হবে।`;
